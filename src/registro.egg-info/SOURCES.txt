@@ -1,0 +1,7 @@
+README.md
+pyproject.toml
+src/registro.egg-info/PKG-INFO
+src/registro.egg-info/SOURCES.txt
+src/registro.egg-info/dependency_links.txt
+src/registro.egg-info/requires.txt
+src/registro.egg-info/top_level.txt

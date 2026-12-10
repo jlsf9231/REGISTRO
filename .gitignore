@@ -1,0 +1,24 @@
+
+# Entorno virtual de Python
+.venv/
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+
+# Pruebas
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Configuración privada
+.env
+.env.*
+
+# Archivo Excel original con información operativa
+1. REGISTROS v2.xlsb
