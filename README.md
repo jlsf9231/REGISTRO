@@ -35,6 +35,7 @@ El sistema debe crecer por módulos durante años, conservar la historia y permi
 | `DOCUMENTACION/03_PLAN_DESARROLLO.md` | Fases, orden de construcción y criterios de finalización. |
 | `DOCUMENTACION/04_DICCIONARIO_DATOS.md` | Entidades y campos conocidos; no equivale todavía al esquema SQL aprobado. |
 | `DOCUMENTACION/05_HISTORIAL_DECISIONES.md` | Decisiones confirmadas y cambios de criterio. |
+| `DOCUMENTACION/ESTADO ACTUAL.md` | Situación real del proyecto, avances, pendientes y próximo paso exacto. |
 
 ## 3. Tecnologías previstas
 

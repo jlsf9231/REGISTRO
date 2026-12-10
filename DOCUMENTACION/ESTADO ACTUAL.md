@@ -1,113 +1,166 @@
 # ESTADO ACTUAL DEL PROYECTO REGISTRO
 
-**Última actualización:** 10 de diciembre de 2026  
-**Estado general:** Documentación inicial publicada. Etapa de definición y análisis previo al desarrollo.
+**Última actualización:** 10 de diciembre de 2026.
+
+**Estado general:** Documentación funcional y técnica inicializada. Entorno de desarrollo preparado. Pendiente comenzar la implementación del módulo VOLQUETAS.
 
 ## 1. Objetivo del proyecto
 
-REGISTRO es una aplicación de escritorio para Windows destinada a gestionar la operación de transporte, volquetas, maquinaria, materiales, tarifas, costos, análisis y reportes.
+REGISTRO es una aplicación de escritorio para Windows destinada a gestionar y controlar información de volquetas, maquinaria, viajes, materiales, tarifas, costos, análisis y reportes.
 
-El objetivo es reemplazar progresivamente los archivos Excel utilizados actualmente, conservando la información histórica y estableciendo controles de seguridad, trazabilidad y validación.
+El objetivo es sustituir progresivamente los archivos Excel utilizados actualmente, conservando la información histórica y estableciendo controles de seguridad, trazabilidad y validación.
 
-## 2. Tecnologías previstas
+## 2. Repositorio y entorno de desarrollo
 
-- Lenguaje: Python.
-- Interfaz gráfica: PySide6.
+**Repositorio GitHub:**
+
+https://github.com/jlsf9231/REGISTRO
+
+**Rama principal:** `main`.
+
+**Último commit de la estructura inicial:** `973c768`.
+
+**Entorno de desarrollo:**
+
+- Sistema operativo: Windows.
+- Python: 3.12.13.
+- Interfaz gráfica: PySide6 6.12.1.
 - Base de datos inicial: SQLite.
-- ORM: SQLAlchemy.
-- Migraciones: Alembic.
-- Pruebas: pytest.
-- Arquitectura preparada para una futura evolución hacia API y PostgreSQL.
+- ORM: SQLAlchemy 2.1.10.
+- Migraciones: Alembic 1.20.1.
+- Pruebas: pytest 9.2.0.
+- Lectura Excel: openpyxl y pyxlsb.
+- Control de versiones: Git y GitHub.
 
-Estas tecnologías son la propuesta inicial y deberán confirmarse durante el diseño técnico.
+El entorno virtual `.venv` está creado y las dependencias se instalaron correctamente mediante `pip install -e ".[dev]"`.
 
-## 3. Documentación publicada
+La ejecución inicial de pytest no encontró pruebas porque todavía no se han creado.
 
-Se ha creado la siguiente documentación:
+## 3. Estructura del proyecto
 
-- `README.md`
-- `DOCUMENTACION/01_REGLAS_NEGOCIO.md`
-- `DOCUMENTACION/02_ARQUITECTURA.md`
-- `DOCUMENTACION/03_PLAN_DESARROLLO.md`
-- `DOCUMENTACION/04_DICCIONARIO_DATOS.md`
-- `DOCUMENTACION/05_HISTORIAL_DECISIONES.md`
+La estructura inicial se encuentra creada:
 
-Este archivo complementa los documentos anteriores.
+- `DOCUMENTACION/`: documentación funcional y técnica.
+- `resources/`: recursos de la aplicación.
+- `scripts/`: scripts auxiliares.
+- `src/app/`: aplicación.
+- `src/core/`: componentes centrales.
+- `src/database/`: persistencia y base de datos.
+- `src/modules/volquetas/`: módulo VOLQUETAS.
+- `tests/`: pruebas unitarias y de integración.
 
-## 4. Orden de desarrollo establecido
+Dentro de VOLQUETAS se encuentran las carpetas `models`, `repositories`, `services` y `ui`.
 
-El desarrollo debe realizarse progresivamente:
+La estructura está preparada, pero esto no significa que las funcionalidades estén implementadas.
 
-1. Módulo VOLQUETAS.
-2. Módulo MAQUINARIA.
-3. Registro de viajes y operaciones.
-4. Frentes de trabajo, turnos y tarifas.
-5. Consolidaciones, costos y reportes.
-6. Gestión de materiales y volúmenes.
-7. Asistente de IA e integración MCP.
+## 4. Documentación del proyecto
 
-**Importante:** No comenzar los módulos posteriores antes de completar y validar el primer bloque de VOLQUETAS.
+Los siguientes documentos contienen las definiciones actuales:
 
-## 5. Estado del módulo VOLQUETAS
+- `DOCUMENTACION/01_REGLAS_NEGOCIO.md`: reglas funcionales confirmadas y pendientes.
+- `DOCUMENTACION/02_ARQUITECTURA.md`: arquitectura técnica.
+- `DOCUMENTACION/03_PLAN_DESARROLLO.md`: fases y criterios de finalización.
+- `DOCUMENTACION/04_DICCIONARIO_DATOS.md`: entidades y campos funcionales.
+- `DOCUMENTACION/05_HISTORIAL_DECISIONES.md`: decisiones confirmadas y decisiones reemplazadas.
+- `DOCUMENTACION/ESTADO ACTUAL.md`: situación y punto de continuidad.
 
-Se han establecido reglas de negocio para:
+El `README.md` es el punto de entrada para cualquier persona o inteligencia artificial que continúe el proyecto.
 
-- Identificación de incorporaciones mediante EMPRESA + PLACA.
-- Historial de incorporaciones.
-- Control de versiones.
-- Vigencia por fechas.
-- Anulación sin eliminación física.
-- Reincorporación mediante un nuevo registro.
-- Registro de modificaciones de campos complementarios.
-- Auditoría permanente de las modificaciones.
-- Usuarios individuales y autenticación obligatoria.
-- Permisos diferenciados entre administrador y usuario normal.
+## 5. Reglas fundamentales de VOLQUETAS
+
+La identidad de una incorporación está determinada por la combinación de cuatro campos:
+
+**EMPRESA + PLACA + NÚMERO INTERNO + CAPACIDAD.**
+
+Si cambia cualquiera de esos cuatro campos, se crea una incorporación independiente, no una versión de la incorporación anterior.
+
+Las versiones históricas se utilizan para los cambios definidos como versionables, entre ellos propietario, empresa transportista y autorizaciones ANT.
+
+Los datos complementarios tienen su propio tratamiento y auditoría, sin generar una versión completa.
+
+Los contratos y certificados de pesos y medidas mantienen historiales independientes.
+
+La documentación de respaldo es opcional cuando se crea una versión.
+
+La anulación no elimina físicamente el registro. El procedimiento de reincorporación de registros anulados sigue pendiente de definición.
 
 Los detalles completos están en `01_REGLAS_NEGOCIO.md`.
 
-## 6. Información histórica de Excel
+## 6. Archivo Excel fuente
 
-Se identificó el archivo histórico `1. REGISTROS v2.xlsb`, con 12 hojas.
+Archivo original:
 
-La hoja `VOLQUETAS` contiene el catálogo de volquetas y la hoja `REGISTRO VOLQUETAS` contiene información de viajes.
+`1. REGISTROS v2.xlsb`
 
-La inspección preliminar permitió identificar campos y estructuras, pero todavía no constituye una auditoría completa del libro.
+El libro contiene 12 hojas identificadas preliminarmente.
 
-El Excel original debe conservarse intacto. La importación deberá probarse con muestras, validarse y compararse antes de realizar una carga completa.
+Entre ellas se encuentran:
 
-## 7. Decisiones pendientes
+- `VOLQUETAS`.
+- `REGISTRO VOLQUETAS`.
+- `MAQUINARIA`.
+- `REGISTRO MAQUINARIA`.
+- `CONSOLIDAR MAQUINARIA`.
+- Otras hojas de viajes, materiales, frentes y precios.
 
-Antes de implementar la base de datos se deben resolver, entre otros, los siguientes puntos:
+El análisis del libro todavía debe completarse. La hoja VOLQUETAS debe analizarse como catálogo de incorporaciones; REGISTRO VOLQUETAS corresponde a información de viajes, que pertenece a una etapa posterior.
 
-- Clasificación definitiva de campos versionados y complementarios.
-- Conciliación de las reglas sobre cambios del número interno y capacidad.
-- Permisos de consulta del historial de auditoría para usuarios normales.
-- Revisión exhaustiva de los datos y estructuras del Excel.
-- Diseño definitivo de entidades, relaciones, restricciones e índices.
+El archivo original debe permanecer intacto.
 
-No se deben inventar reglas para resolver estos puntos.
+No se deben subir datos personales o comerciales reales al repositorio público.
 
-## 8. Situación del desarrollo
+## 7. Estado real de desarrollo
 
-La documentación inicial está publicada en GitHub.
+| Elemento | Estado |
+|---|---|
+| Repositorio GitHub | Preparado |
+| Estructura inicial | Creada |
+| Python y entorno virtual | Preparados |
+| Dependencias | Instaladas |
+| Documentación funcional | Actualizada localmente |
+| Arquitectura técnica | Documentada |
+| Plan de desarrollo | Documentado |
+| Diccionario de datos | Documentado |
+| Historial de decisiones | Documentado |
+| Análisis completo del Excel | Pendiente |
+| Modelo relacional definitivo | Pendiente |
+| Base de datos | No implementada |
+| Inicio de sesión | No implementado |
+| Módulo VOLQUETAS | No implementado |
+| Pruebas funcionales | Pendientes |
 
-La siguiente etapa consiste en completar el análisis funcional del módulo VOLQUETAS, revisar las reglas pendientes y aprobar el diseño de datos antes de comenzar su implementación.
+La documentación no debe confundirse con funcionalidades programadas.
 
-No se debe considerar una funcionalidad implementada únicamente porque esté descrita en la documentación.
+## 8. Orden de desarrollo acordado
+
+1. Completar el análisis del Excel y cerrar los pendientes funcionales de VOLQUETAS.
+2. Diseñar y aprobar el modelo de datos.
+3. Implementar VOLQUETAS.
+4. Probar y validar VOLQUETAS.
+5. Desarrollar MAQUINARIA.
+6. Continuar con los módulos posteriores según el plan aprobado.
+
+No adelantar módulos futuros ni implementar el esquema definitivo sin completar las etapas previas.
 
 ## 9. Instrucciones para cualquier IA que continúe el proyecto
 
-Antes de realizar cambios:
+Antes de modificar el proyecto:
 
-1. Leer `README.md`.
-2. Leer los seis documentos de la carpeta `DOCUMENTACION`.
-3. Revisar el estado real del repositorio y su código.
-4. Identificar decisiones confirmadas, pendientes e hipótesis.
-5. No modificar reglas de negocio sin autorización del usuario.
-6. No comenzar módulos fuera del orden establecido.
-7. Explicar al usuario cada paso de manera detallada y progresiva.
-8. Mantener actualizada la documentación cuando se aprueben decisiones o se complete una etapa.
+1. Leer el README completo.
+2. Leer los documentos de `DOCUMENTACION/`.
+3. Comprobar el estado real del repositorio y sus archivos.
+4. Respetar las decisiones confirmadas.
+5. No recuperar reglas que hayan sido reemplazadas.
+6. Diferenciar hechos, observaciones, hipótesis y pendientes.
+7. No inventar reglas de negocio.
+8. Explicar los pasos de forma progresiva y detallada.
+9. No repetir tareas que ya estén completadas.
+10. Mantener actualizada la documentación.
 
-## 10. Próximo paso
+## 10. Próximo paso exacto
 
-Continuar con el análisis detallado del módulo VOLQUETAS y su información histórica, resolver las reglas pendientes y preparar el diseño de la base de datos para aprobación del usuario.
+Continuar con el análisis técnico del archivo Excel original `1. REGISTROS v2.xlsb`, concentrándose exclusivamente en la información necesaria para diseñar correctamente el módulo VOLQUETAS.
+
+Después se deberá diseñar y aprobar el modelo relacional antes de comenzar su implementación.
+
+**No comenzar todavía con la programación de las pantallas ni con módulos posteriores.**

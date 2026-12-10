@@ -1,86 +1,144 @@
-# 04 — Diccionario de datos preliminar
+# 04 — DICCIONARIO DE DATOS DE REGISTRO
 
-**Advertencia:** este documento registra campos observados en la inspección preliminar del Excel y conceptos funcionales comunicados por el usuario. No es el esquema SQL definitivo. Los nombres y tipos finales deben aprobarse antes de crear migraciones.
+**Estado:** diccionario funcional preliminar actualizado con las reglas aprobadas.  
+**Proyecto:** REGISTRO  
+**Módulo inicial:** VOLQUETAS
 
-## 1. Hoja `VOLQUETAS`
+> Este documento define los conceptos, campos y relaciones funcionales del sistema. No constituye todavía el esquema SQL definitivo. Los tipos, restricciones, claves e índices se concretarán durante el diseño técnico y se implementarán mediante migraciones.
 
-Se identificaron las siguientes cabeceras:
+## 1. Principios del modelo de datos
 
-| # | Cabecera observada | Nota preliminar |
-|---:|---|---|
-| 1 | `N# Volqueta` | Número interno; no es único globalmente. |
-| 2 | `Empresa` | Participa en la identidad de la incorporación. |
-| 3 | `Capacidad` | Dato relevante para la ficha/versionado y tarifas. |
-| 4 | `VOLUMEN REAL` | Dato complementario observado. |
-| 5 | `# PLACA` | Participa en la identidad de la incorporación. |
-| 6 | `PROPIETARIO` | Dato complementario. |
-| 7 | `CONDUCTOR` | Dato complementario. |
-| 8 | `ESTATUS` | Campo del Excel; se decidió eliminarlo de la ficha nueva. |
-| 9 | `RUC propietario del vehículo` | Dato complementario. |
-| 10 | `Socio / Subcontratado` | Dato complementario. |
-| 11 | `Empresa de transporte a la que pertenece` | Dato complementario. |
-| 12 | `RUC Empresa de transporte a la que pertenece` | Dato complementario. |
-| 13 | `¿Es operadora autorizada por ANT?` | Dato complementario. |
-| 14 | `Permiso ANT – N° resolución` | Dato complementario. |
-| 15 | `Permiso ANT – fecha emisión` | Dato complementario. |
-| 16 | `Permiso ANT – vigente hasta` | Dato complementario. |
-| 17 | `Ámbito geográfico autorizado` | Dato complementario. |
-| 18 | `N° Certificado de Operación del Vehículo` | Dato complementario. |
-| 19 | `¿Existe contrato entre empresa transportista y empresa subcontratada?` | Dato complementario. |
-| 20 | `¿Existe contrato entre empresa transportista y dueño del vehículo?` | Dato complementario. |
-| 21 | `Fecha que indica el contrato` | Dato complementario. |
-| 22 | `Fecha real de firma` | Dato complementario. |
-| 23 | `Vigencia desde` | Fecha contractual observada; semántica por confirmar. |
-| 24 | `Vigencia hasta` | Fecha contractual observada; semántica por confirmar. |
-| 25 | `¿Contrato fija precio o tarifa?` | Dato complementario. |
-| 26 | `Tarifa / mecanismo de precio` | Dato complementario. |
+1. No confundir una incorporación con una versión.
+2. No confundir los datos complementarios con los datos versionables.
+3. Los contratos y certificados de pesos y medidas tienen historial independiente.
+4. Las modificaciones deben conservar trazabilidad.
+5. No eliminar físicamente información histórica.
+6. Los viajes y operaciones futuros deben referenciar una incorporación específica.
+7. La información histórica debe poder reconstruirse para cualquier fecha.
+8. Los identificadores internos de la base de datos serán independientes de los números visibles del Excel.
+9. No utilizar la placa ni el número interno como identificadores únicos globales.
+10. Mantener separados CAPACIDAD y VOLUMEN REAL.
 
-El usuario anticipa que en el futuro se agregarán más campos. La estructura debe permitir evolución controlada mediante migraciones, sin convertir todo en una tabla indiscriminada ni perder tipos y validaciones.
+## 2. Entidad: Incorporación de volqueta
 
-## 2. Conceptos funcionales de VOLQUETAS
+Representa el registro independiente de una volqueta dentro de una empresa.
 
-| Concepto | Regla conocida |
-|---|---|
-| Incorporación | Identificada por empresa + placa. |
-| Número interno | Puede repetirse entre empresas. |
-| Alta | Fecha/hora automática del sistema. |
-| Versión | Conserva valores históricos de campos sujetos a versionado. |
-| Anulación | Motivo obligatorio, usuario y fecha/hora; no borrar físicamente. |
-| Reincorporación | Nueva incorporación por procedimiento especial; no reactivar la anulada. |
-| Auditoría | Usuario, fecha/hora, campo, valor anterior y nuevo. |
+### 2.1. Identidad funcional
 
-La asignación exacta de cada campo a incorporación, versión o datos complementarios está pendiente de aprobación. Existe una cuestión a resolver entre el versionado del número interno y la regla de que una misma empresa + placa no puede asociarse a otro número.
+La combinación de los siguientes campos identifica una incorporación:
 
-## 3. Hojas adicionales identificadas
+| Campo funcional | Nombre técnico propuesto | Descripción |
+|---|---|---|
+| Empresa | empresa_id | Empresa a la que corresponde la incorporación. |
+| Placa | placa | Identificación vehicular registrada. |
+| Número interno | numero_interno | Número asignado por la empresa. |
+| Capacidad | capacidad | Capacidad nominal registrada. |
 
-| Hoja | Campos/observaciones preliminares |
-|---|---|
-| `REGISTRO VOLQUETAS` | Fecha, `#` y columnas de frentes/actividades y turnos. |
-| `MAQUINARIA` | Número, propietario, categoría, serie, operador, máquina, uso, celular y contacto. |
-| `REGISTRO MAQUINARIA` | Fecha, máquina, tipo, horas por períodos, HT2, ubicación, anotador, observación y operador. |
-| `CONSOLIDAR VIAJES VOLQ` | Abreviaturas de frentes/turnos; auxiliar de consolidación. |
-| `CONSOLIDAR MAQUINARIA` | Datos de máquinas, horas H1–H8, frente, anotador, observaciones y operador. |
-| `Hoja3` | Estructuras auxiliares relacionadas con maquinaria, horas, frentes y anotadores. |
-| `PÉTREOS DRT` | Fecha, AFE, material, viajes, cantidad (m³), mina, código NC, vale y número de código. |
-| `VOLUMEN TONELADA` | Fecha y volúmenes por bandas. |
-| `FRENTES DE TRABAJO` | Catálogo/listado de proyectos o frentes; jerarquías por investigar. |
-| `Precios` | Categoría y precio; parece relacionado con tarifas de maquinaria, por confirmar. |
-| `Precio volquetas` | Fecha y tarifas por servicio/frente y capacidad; vigencia por investigar. |
+**Regla:** si cambia cualquiera de estos cuatro campos, se crea una incorporación independiente.
 
-## 4. Convenciones para completar el diccionario
+No se debe relacionar automáticamente una incorporación con otra por compartir placa, número interno o propietario.
 
-Para cada campo se debe documentar:
-- nombre funcional;
-- nombre técnico propuesto;
-- descripción;
-- tipo y unidad;
-- obligatoriedad;
-- valores permitidos;
-- reglas de validación;
-- entidad a la que pertenece;
-- si requiere historial/versionado;
-- si requiere auditoría;
-- origen (Excel, usuario, cálculo o sistema);
-- estado: confirmado, observado o pendiente.
+### 2.2. Campos propios de la incorporación
 
-No inferir tipos ni reglas únicamente por el formato visual de una celda.
+| Campo funcional | Nombre técnico propuesto | Clasificación |
+|---|---|---|
+| Identificador de incorporación | incorporacion_id | Identificador técnico único, generado por el sistema. |
+| Empresa | empresa_id | Identidad. |
+| Placa | placa | Identidad. |
+| Número interno | numero_interno | Identidad. |
+| Capacidad | capacidad | Identidad. |
+| Fecha de creación original | fecha_creacion_original | Fecha histórica de origen. |
+| Fecha de incorporación efectiva | vigencia_desde_inicial | Inicio de vigencia inicial. |
+| Fecha y hora de registro en REGISTRO | creado_en | Automática. |
+| Usuario que registra | creado_por | Usuario responsable. |
+| Motivo de anulación | motivo_anulacion | Se registra cuando corresponda. |
+| Fecha y hora de anulación | anulado_en | Automática cuando se anula. |
+| Usuario que anula | anulado_por | Usuario responsable. |
+
+La fecha de creación original y la fecha de incorporación efectiva deben conservarse por separado, aunque inicialmente puedan tener el mismo valor.
+
+La fecha y hora de creación en REGISTRO corresponde al momento real de importación o registro en la aplicación.
+
+### 2.3. Identificador y restricciones
+
+- `incorporacion_id` será la clave primaria.
+- La combinación empresa, placa, número interno y capacidad deberá tener una restricción de unicidad apropiada.
+- La implementación debe considerar la normalización y comparación de los datos para evitar duplicados involuntarios.
+- Una incorporación anulada conserva su identidad e historial.
+- No se utilizará un campo ESTATUS importado del Excel para decidir su vigencia.
+
+## 3. Entidad: Versiones de incorporación
+
+Representa los cambios históricos de los datos que deben conservar versiones.
+
+### 3.1. Datos versionables
+
+| Campo funcional | Nombre técnico propuesto | Descripción |
+|---|---|---|
+| Propietario | propietario_nombre | Nombre del propietario del vehículo. |
+| RUC del propietario | propietario_ruc | Identificación tributaria del propietario. |
+| Empresa transportista | transportista_nombre | Nombre de la compañía o cooperativa de transporte. |
+| RUC de empresa transportista | transportista_ruc | Identificación tributaria de la transportista. |
+| Operadora autorizada por ANT | ant_autorizada | Indica si corresponde autorización ANT. |
+| Número de resolución ANT | ant_resolucion | Número de resolución. |
+| Fecha de emisión ANT | ant_fecha_emision | Fecha de emisión de la resolución. |
+| Vencimiento ANT | ant_vigencia_hasta | Fecha de vencimiento. |
+| Ámbito geográfico | ant_ambito_geografico | Alcance territorial autorizado. |
+| Certificado de operación | ant_certificado_operacion | Número del certificado de operación del vehículo. |
+
+### 3.2. Campos de control de versión
+
+| Campo funcional | Nombre técnico propuesto | Descripción |
+|---|---|---|
+| Identificador de versión | version_id | Clave primaria. |
+| Incorporación | incorporacion_id | Relación con la incorporación. |
+| Número de versión | numero_version | Identificador secuencial dentro de la incorporación. |
+| Fecha de creación | creado_en | Fecha y hora automática. |
+| Usuario creador | creado_por | Usuario responsable. |
+| Vigencia desde | vigencia_desde | Fecha ingresada manualmente. |
+| Documento de respaldo | documento_id | Referencia opcional al documento asociado. |
+| Observación | observacion | Información complementaria de la versión, si corresponde. |
+
+### 3.3. Reglas de vigencia
+
+- Las versiones pertenecen a una incorporación.
+- Una nueva versión no modifica ni elimina la versión anterior.
+- La fecha de inicio de vigencia se introduce manualmente.
+- Se permiten fechas retroactivas.
+- La fecha de finalización se calcula a partir de la siguiente versión.
+- La corrección de una fecha de inicio debe generar auditoría.
+- Las consultas históricas deben resolver los valores vigentes para la fecha consultada.
+- La ausencia de documento no impide guardar una versión.
+
+La fecha final de una versión anterior será el día anterior a la fecha de inicio de la siguiente versión, conforme a las reglas de vigencia aprobadas.
+
+## 4. Datos complementarios de la incorporación
+
+Son datos que pueden cambiar sin generar una nueva versión completa.
+
+| Campo funcional | Nombre técnico propuesto | Clasificación |
+|---|---|---|
+| Volumen real | volumen_real | Complementario con auditoría. |
+| Socio / subcontratado | tipo_vinculacion | Complementario con auditoría. |
+| Nombre en matrícula corresponde al propietario | matricula_coincide_propietario | Verificación documental con auditoría. |
+| Matrícula identifica a la compañía o cooperativa correspondiente | matricula_coincide_transportista | Verificación documental con auditoría. |
+
+Todos estos campos deben relacionarse con la incorporación correcta.
+
+Cada modificación debe generar una entrada en la bitácora con el valor anterior y nuevo.
+
+**Importante:** CAPACIDAD es parte de la identidad de la incorporación. VOLUMEN REAL es un dato complementario. No deben confundirse.
+
+## 5. Entidad: Contratos
+
+Los contratos son registros independientes relacionados con la incorporación y las partes involucradas.
+
+No generan versiones completas de la volqueta.
+
+### 5.1. Datos funcionales
+
+| Campo funcional | Nombre técnico propuesto | Descripción |
+|---|---|---|
+| Identificador de contrato | contrato_id | Clave primaria. |
+| Incorporación | incorporacion_id | Incorporación relacionada. |
+| Tipo de relación contractual | tipo_contrato | Relación entre
