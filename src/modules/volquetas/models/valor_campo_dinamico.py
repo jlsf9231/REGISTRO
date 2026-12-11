@@ -1,5 +1,5 @@
-"""
-Valores de los campos dinámicos registrados para cada volqueta.
+﻿"""
+Valores de los campos dinÃ¡micos registrados para cada volqueta.
 """
 
 from __future__ import annotations
@@ -92,12 +92,12 @@ class ValorCampoDinamico(Base):
     )
 
     usuario_creacion_id: Mapped[int] = mapped_column(
-        ForeignKey("usuarios.id"),
+        ForeignKey("usuarios_referencia.id"),
         nullable=False,
     )
 
     usuario_modificacion_id: Mapped[int | None] = mapped_column(
-        ForeignKey("usuarios.id"),
+        ForeignKey("usuarios_referencia.id"),
         nullable=True,
     )
 

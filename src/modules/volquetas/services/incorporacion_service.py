@@ -15,10 +15,9 @@ La operación completa se ejecuta en una sola transacción.
 from decimal import Decimal
 from datetime import date
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from modules.usuarios.models.usuario import Usuario
+from modules.usuarios.models.usuario_referencia import UsuarioReferencia
 from modules.auditoria.models.entrada import EntradaAuditoria
 
 from modules.volquetas.models.empresa import Empresa
@@ -78,22 +77,26 @@ class IncorporacionService:
             raise ValueError("La capacidad debe ser mayor que cero.")
 
         if vigencia_desde is None:
-            raise ValueError("La fecha de inicio de vigencia es obligatoria.")
+            raise ValueError(
+                "La fecha de inicio de vigencia es obligatoria."
+            )
 
-        # Esta operación debe recibir una sesión sin una transacción previa.
-        with session.begin_nested() if session.in_transaction() else session.begin():
-
+        with (
+            session.begin_nested()
+            if session.in_transaction()
+            else session.begin()
+        ):
             empresa = session.get(Empresa, empresa_id)
 
             if empresa is None:
                 raise ValueError("La empresa indicada no existe.")
 
-            usuario = session.get(Usuario, usuario_id)
+            # El usuario se valida en la base operativa.
+            usuario = session.get(UsuarioReferencia, usuario_id)
 
             if usuario is None or not usuario.activo:
                 raise ValueError("El usuario no existe o está inactivo.")
 
-            # Comprobar la identidad completa.
             existente = IncorporacionRepository.obtener_por_identidad(
                 session=session,
                 empresa_id=empresa_id,
@@ -105,7 +108,6 @@ class IncorporacionService:
             if existente is not None:
                 return existente, False
 
-            # Crear la incorporación.
             incorporacion = VolquetaIncorporacion(
                 empresa_id=empresa_id,
                 placa=placa,
@@ -117,7 +119,6 @@ class IncorporacionService:
             session.add(incorporacion)
             session.flush()
 
-            # Crear la primera versión histórica.
             version = VolquetaVersion(
                 incorporacion_id=incorporacion.id,
                 nombre_propietario=nombre_propietario,
@@ -137,7 +138,6 @@ class IncorporacionService:
             session.add(version)
             session.flush()
 
-            # Registrar la creación en la auditoría.
             auditoria = EntradaAuditoria(
                 usuario_id=usuario_id,
                 entidad="volqueta_incorporaciones",
@@ -147,7 +147,6 @@ class IncorporacionService:
             )
 
             session.add(auditoria)
-
             session.flush()
 
             return incorporacion, True

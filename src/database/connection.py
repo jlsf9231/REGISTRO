@@ -1,44 +1,51 @@
 
+"""Conexiones y creación de las bases de datos de PyT-Minas."""
+
 import sqlite3
 from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, event
-from sqlalchemy.engine import URL
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import sessionmaker
 
 
+# Directorio raíz del proyecto.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+# Configuraciones independientes de Alembic.
+ALEMBIC_AUTH_CONFIG = PROJECT_ROOT / "alembic_auth.ini"
+ALEMBIC_OPERATIONAL_CONFIG = PROJECT_ROOT / "alembic_operational.ini"
+
+
 def _validate_database_path(database_path: str | Path) -> Path:
-    """Valida la ruta y extensión de una base SQLite."""
+    """Valida y normaliza la ruta de una base de datos."""
 
     path = Path(database_path).expanduser().resolve()
 
-    if path.suffix.lower() not in (".db", ".sqlite", ".sqlite3"):
+    if path.suffix.lower() not in {".db", ".sqlite", ".sqlite3"}:
         raise ValueError(
-            "El archivo debe tener una extensión SQLite válida."
+            "El archivo debe tener extensión .db, .sqlite o .sqlite3."
         )
 
     if not path.parent.exists():
         raise FileNotFoundError(
-            f"No existe la carpeta seleccionada: {path.parent}"
+            f"La carpeta seleccionada no existe: {path.parent}"
         )
+
+    if path.exists() and not path.is_file():
+        raise ValueError("La ruta seleccionada no corresponde a un archivo.")
 
     return path
 
 
-def _create_engine(database_path: Path):
-    """Crea el motor SQLAlchemy y activa las claves foráneas."""
-
-    database_url = URL.create(
-        "sqlite",
-        database=str(database_path),
-    )
+def _create_engine(database_path: Path) -> Engine:
+    """Crea un motor SQLAlchemy con claves foráneas activadas."""
 
     engine = create_engine(
-        database_url,
+        f"sqlite:///{database_path.as_posix()}",
         connect_args={"check_same_thread": False},
-        echo=False,
     )
 
     @event.listens_for(engine, "connect")
@@ -50,8 +57,8 @@ def _create_engine(database_path: Path):
     return engine
 
 
-def _create_session_factory(engine):
-    """Prepara las sesiones de trabajo con la base de datos."""
+def _create_session_factory(engine: Engine):
+    """Crea la fábrica de sesiones SQLAlchemy."""
 
     return sessionmaker(
         bind=engine,
@@ -60,11 +67,31 @@ def _create_session_factory(engine):
     )
 
 
+def _check_database_integrity(database_path: Path) -> None:
+    """Comprueba la integridad de una base SQLite existente."""
+
+    connection = sqlite3.connect(
+        str(database_path),
+        timeout=10,
+    )
+
+    try:
+        result = connection.execute("PRAGMA quick_check").fetchone()
+
+        if not result or result[0] != "ok":
+            raise sqlite3.DatabaseError(
+                f"La base de datos presenta problemas de integridad: {result}"
+            )
+    finally:
+        connection.close()
+
+
 def open_existing_database(database_path: str | Path):
     """
-    Abre una base SQLite existente.
+    Abre una base de datos existente.
 
-    No crea archivos ni directorios automáticamente.
+    Retorna:
+        (engine, SessionLocal)
     """
 
     path = _validate_database_path(database_path)
@@ -74,32 +101,7 @@ def open_existing_database(database_path: str | Path):
             f"No existe la base de datos: {path}"
         )
 
-    if not path.is_file():
-        raise ValueError(
-            "La ruta seleccionada no corresponde a un archivo."
-        )
-
-    try:
-        connection = sqlite3.connect(
-            path.as_uri() + "?mode=ro",
-            uri=True,
-        )
-
-        result = connection.execute(
-            "PRAGMA quick_check"
-        ).fetchone()
-
-        connection.close()
-
-        if result is None or result[0] != "ok":
-            raise ValueError(
-                "La base de datos SQLite presenta errores."
-            )
-
-    except sqlite3.Error as error:
-        raise ValueError(
-            f"No se pudo abrir la base SQLite: {error}"
-        ) from error
+    _check_database_integrity(path)
 
     engine = _create_engine(path)
     SessionLocal = _create_session_factory(engine)
@@ -107,13 +109,35 @@ def open_existing_database(database_path: str | Path):
     return engine, SessionLocal
 
 
-def create_new_database(database_path: str | Path):
-    """
-    Crea una base SQLite nueva en la ubicación seleccionada.
+def _run_migrations(
+    database_path: Path,
+    alembic_ini: Path,
+) -> None:
+    """Ejecuta las migraciones correspondientes a una base de datos."""
 
-    Ejecuta automáticamente las migraciones de Alembic.
-    No sobrescribe archivos existentes.
-    """
+    if not alembic_ini.is_file():
+        raise FileNotFoundError(
+            f"No se encontró la configuración de Alembic: {alembic_ini}"
+        )
+
+    config = Config(str(alembic_ini))
+
+    database_url = f"sqlite:///{database_path.as_posix()}"
+
+    # Escapar porcentajes para evitar problemas con ConfigParser.
+    config.set_main_option(
+        "sqlalchemy.url",
+        database_url.replace("%", "%%"),
+    )
+
+    command.upgrade(config, "head")
+
+
+def _create_new_database(
+    database_path: str | Path,
+    alembic_ini: Path,
+):
+    """Crea una base nueva aplicando sus migraciones."""
 
     path = _validate_database_path(database_path)
 
@@ -122,32 +146,44 @@ def create_new_database(database_path: str | Path):
             f"Ya existe un archivo en esta ubicación: {path}"
         )
 
-    engine = _create_engine(path)
+    created = False
 
     try:
-        # Ejecutar la migración inicial en la base seleccionada.
-        project_root = Path(__file__).resolve().parents[2]
+        _run_migrations(path, alembic_ini)
+        created = path.exists()
 
-        alembic_config = Config(
-            str(project_root / "alembic.ini")
-        )
-
-        with engine.begin() as connection:
-            alembic_config.attributes["connection"] = connection
-
-            command.upgrade(
-                alembic_config,
-                "head",
+        if not created:
+            raise RuntimeError(
+                "Alembic terminó sin crear el archivo de base de datos."
             )
 
-    except Exception:
-        engine.dispose()
+        _check_database_integrity(path)
 
+        engine = _create_engine(path)
+        SessionLocal = _create_session_factory(engine)
+
+        return engine, SessionLocal
+
+    except Exception:
         if path.exists():
             path.unlink()
 
         raise
 
-    SessionLocal = _create_session_factory(engine)
 
-    return engine, SessionLocal
+def create_new_auth_database(database_path: str | Path):
+    """Crea usuarios.db utilizando exclusivamente sus migraciones."""
+
+    return _create_new_database(
+        database_path,
+        ALEMBIC_AUTH_CONFIG,
+    )
+
+
+def create_new_operational_database(database_path: str | Path):
+    """Crea volquetas.db utilizando exclusivamente sus migraciones."""
+
+    return _create_new_database(
+        database_path,
+        ALEMBIC_OPERATIONAL_CONFIG,
+    )

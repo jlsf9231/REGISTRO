@@ -1,14 +1,14 @@
 
-from PySide6.QtCore import Qt
+"""Ventana para crear el administrador inicial de PyT-Minas."""
+
 from PySide6.QtWidgets import (
-    QCheckBox,
     QDialog,
-    QDialogButtonBox,
-    QFormLayout,
-    QLabel,
-    QLineEdit,
-    QMessageBox,
     QVBoxLayout,
+    QFormLayout,
+    QLineEdit,
+    QPushButton,
+    QMessageBox,
+    QLabel,
 )
 
 from modules.usuarios.services.authentication_service import (
@@ -17,119 +17,63 @@ from modules.usuarios.services.authentication_service import (
 
 
 class InitialAdminDialog(QDialog):
-    """Ventana para crear el primer administrador de PyT-Minas."""
+    """Permite registrar el primer administrador del sistema."""
 
     def __init__(self, session, parent=None):
         super().__init__(parent)
 
         self.session = session
-        self.usuario_creado = None
 
-        self.setWindowTitle("Configuración inicial - PyT-Minas")
-        self.setFixedSize(440, 390)
-        self.setWindowFlag(Qt.WindowContextHelpButtonHint, False)
+        self.setWindowTitle("Crear administrador inicial")
+        self.setMinimumWidth(420)
 
-        self._crear_interfaz()
-        self._conectar_eventos()
-
-    def _crear_interfaz(self):
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(30, 25, 30, 25)
-        layout.setSpacing(15)
 
-        titulo = QLabel("Crear administrador")
-        titulo.setAlignment(Qt.AlignCenter)
-        titulo.setStyleSheet(
-            "font-size: 22px; font-weight: bold;"
+        title = QLabel("Configuración del administrador")
+        layout.addWidget(title)
+
+        form = QFormLayout()
+
+        self.username_input = QLineEdit()
+        self.username_input.setPlaceholderText("Nombre de usuario")
+
+        self.full_name_input = QLineEdit()
+        self.full_name_input.setPlaceholderText("Nombre completo")
+
+        self.password_input = QLineEdit()
+        self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
+        self.password_input.setPlaceholderText("Mínimo 12 caracteres")
+
+        self.confirm_password_input = QLineEdit()
+        self.confirm_password_input.setEchoMode(
+            QLineEdit.EchoMode.Password
+        )
+        self.confirm_password_input.setPlaceholderText(
+            "Confirma la contraseña"
         )
 
-        descripcion = QLabel(
-            "Esta base de datos todavía no tiene usuarios.\n"
-            "Crea la cuenta del administrador inicial para "
-            "comenzar a utilizar PyT-Minas."
-        )
-        descripcion.setWordWrap(True)
-        descripcion.setAlignment(Qt.AlignCenter)
+        form.addRow("Usuario:", self.username_input)
+        form.addRow("Nombre completo:", self.full_name_input)
+        form.addRow("Contraseña:", self.password_input)
+        form.addRow("Confirmar contraseña:", self.confirm_password_input)
 
-        layout.addWidget(titulo)
-        layout.addWidget(descripcion)
+        layout.addLayout(form)
 
-        formulario = QFormLayout()
-        formulario.setSpacing(12)
+        self.create_button = QPushButton("Crear administrador")
+        self.create_button.clicked.connect(self._crear_administrador)
+        layout.addWidget(self.create_button)
 
-        self.nombre_usuario = QLineEdit()
-        self.nombre_usuario.setPlaceholderText("Ej. administrador")
+        self.cancel_button = QPushButton("Cancelar")
+        self.cancel_button.clicked.connect(self.reject)
+        layout.addWidget(self.cancel_button)
 
-        self.nombre_completo = QLineEdit()
-        self.nombre_completo.setPlaceholderText(
-            "Nombre y apellidos"
-        )
-
-        self.password = QLineEdit()
-        self.password.setEchoMode(QLineEdit.Password)
-        self.password.setPlaceholderText(
-            "Mínimo 12 caracteres"
-        )
-
-        self.confirmar_password = QLineEdit()
-        self.confirmar_password.setEchoMode(QLineEdit.Password)
-        self.confirmar_password.setPlaceholderText(
-            "Repite la contraseña"
-        )
-
-        formulario.addRow("Nombre de usuario:", self.nombre_usuario)
-        formulario.addRow("Nombre completo:", self.nombre_completo)
-        formulario.addRow("Contraseña:", self.password)
-        formulario.addRow(
-            "Confirmar contraseña:",
-            self.confirmar_password,
-        )
-
-        layout.addLayout(formulario)
-
-        self.mostrar_password = QCheckBox("Mostrar contraseñas")
-        layout.addWidget(self.mostrar_password)
-
-        layout.addStretch()
-
-        self.botones = QDialogButtonBox(
-            QDialogButtonBox.Ok | QDialogButtonBox.Cancel
-        )
-        self.botones.button(
-            QDialogButtonBox.Ok
-        ).setText("Crear administrador")
-        self.botones.button(
-            QDialogButtonBox.Cancel
-        ).setText("Cancelar")
-
-        layout.addWidget(self.botones)
-
-    def _conectar_eventos(self):
-        self.botones.accepted.connect(self._crear_administrador)
-        self.botones.rejected.connect(self.reject)
-        self.mostrar_password.toggled.connect(
-            self._alternar_visibilidad
-        )
-
-        self.confirmar_password.returnPressed.connect(
-            self._crear_administrador
-        )
-
-    def _alternar_visibilidad(self, mostrar):
-        modo = (
-            QLineEdit.Normal
-            if mostrar
-            else QLineEdit.Password
-        )
-
-        self.password.setEchoMode(modo)
-        self.confirmar_password.setEchoMode(modo)
+        self.username_input.setFocus()
 
     def _crear_administrador(self):
-        username = self.nombre_usuario.text().strip()
-        full_name = self.nombre_completo.text().strip()
-        password = self.password.text()
-        confirmation = self.confirmar_password.text()
+        username = self.username_input.text().strip()
+        full_name = self.full_name_input.text().strip()
+        password = self.password_input.text()
+        confirm_password = self.confirm_password_input.text()
 
         if not username or not full_name or not password:
             QMessageBox.warning(
@@ -139,18 +83,16 @@ class InitialAdminDialog(QDialog):
             )
             return
 
-        if password != confirmation:
+        if password != confirm_password:
             QMessageBox.warning(
                 self,
                 "Contraseñas diferentes",
                 "Las contraseñas no coinciden.",
             )
-            self.confirmar_password.clear()
-            self.confirmar_password.setFocus()
             return
 
         try:
-            self.usuario_creado = create_initial_admin(
+            create_initial_admin(
                 session=self.session,
                 username=username,
                 full_name=full_name,
@@ -159,29 +101,19 @@ class InitialAdminDialog(QDialog):
 
             self.session.commit()
 
-        except ValueError as error:
-            self.session.rollback()
-            QMessageBox.warning(
+            QMessageBox.information(
                 self,
-                "No se pudo crear el administrador",
-                str(error),
+                "Administrador creado",
+                "El administrador inicial se creó correctamente.",
             )
-            return
 
-        except Exception:
+            self.accept()
+
+        except Exception as error:
             self.session.rollback()
+
             QMessageBox.critical(
                 self,
                 "Error",
-                "Ocurrió un error al crear el administrador. "
-                "No se guardaron los cambios.",
+                str(error),
             )
-            return
-
-        QMessageBox.information(
-            self,
-            "Configuración completada",
-            "El administrador inicial se creó correctamente.",
-        )
-
-        self.accept()

@@ -8,8 +8,9 @@ from sqlalchemy.orm import sessionmaker
 
 import database.models
 
-from database.base import Base
+from database.base import SecurityBase, OperationalBase
 from modules.usuarios.models.usuario import Usuario
+from modules.usuarios.models.usuario_referencia import UsuarioReferencia
 from modules.auditoria.models.entrada import EntradaAuditoria
 from modules.volquetas.models.empresa import Empresa
 from modules.volquetas.models.incorporacion import VolquetaIncorporacion
@@ -24,10 +25,12 @@ from modules.volquetas.services.estado_incorporacion_service import (
 
 @pytest.fixture
 def session():
-    """Crea una base SQLite temporal para cada prueba."""
+    """Crea las dos bases SQLite temporales para cada prueba."""
 
     engine = create_engine("sqlite:///:memory:")
-    Base.metadata.create_all(engine)
+
+    SecurityBase.metadata.create_all(engine)
+    OperationalBase.metadata.create_all(engine)
 
     SessionLocal = sessionmaker(
         bind=engine,
@@ -46,9 +49,19 @@ def session():
             activo=True,
         )
 
+        db.add(usuario)
+        db.flush()
+
+        usuario_referencia = UsuarioReferencia(
+            id=usuario.id,
+            nombre_usuario=usuario.nombre_usuario,
+            nombre_completo=usuario.nombre_completo,
+            activo=usuario.activo,
+        )
+
         empresa = Empresa(nombre="Empresa de pruebas")
 
-        db.add_all([usuario, empresa])
+        db.add_all([usuario_referencia, empresa])
         db.commit()
 
         yield db
@@ -57,9 +70,8 @@ def session():
         db.close()
         engine.dispose()
 
-
 def test_registrar_nueva_incorporacion(session):
-    """Debe crear incorporación, primera versión y auditoría."""
+    """Debe crear incorporaciÃ³n, primera versiÃ³n y auditorÃ­a."""
 
     usuario = session.scalar(
         select(Usuario).where(Usuario.nombre_usuario == "admin")
@@ -99,7 +111,7 @@ def test_registrar_nueva_incorporacion(session):
 
 
 def test_no_duplica_identidad_existente(session):
-    """Una identidad repetida debe recuperar la incorporación existente."""
+    """Una identidad repetida debe recuperar la incorporaciÃ³n existente."""
 
     usuario = session.scalar(
         select(Usuario).where(Usuario.nombre_usuario == "admin")
@@ -139,7 +151,7 @@ def test_no_duplica_identidad_existente(session):
 
 
 def test_anular_y_reincorporar(session):
-    """Debe conservar el historial de anulación y reincorporación."""
+    """Debe conservar el historial de anulaciÃ³n y reincorporaciÃ³n."""
 
     usuario = session.scalar(
         select(Usuario).where(Usuario.nombre_usuario == "admin")
@@ -164,7 +176,7 @@ def test_anular_y_reincorporar(session):
         session,
         incorporacion_id=incorporacion.id,
         usuario_id=usuario.id,
-        motivo="Prueba de anulación.",
+        motivo="Prueba de anulaciÃ³n.",
     )
 
     assert incorporacion.fecha_anulacion is not None
@@ -173,7 +185,7 @@ def test_anular_y_reincorporar(session):
         session,
         incorporacion_id=incorporacion.id,
         usuario_id=usuario.id,
-        motivo="Prueba de reincorporación.",
+        motivo="Prueba de reincorporaciÃ³n.",
     )
 
     assert incorporacion.fecha_anulacion is None

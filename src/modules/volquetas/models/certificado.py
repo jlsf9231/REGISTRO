@@ -1,4 +1,4 @@
-"""
+﻿"""
 Modelo de certificados asociados a incorporaciones de volquetas.
 """
 
@@ -84,12 +84,12 @@ class Certificado(Base):
     )
 
     usuario_creacion_id: Mapped[int] = mapped_column(
-        ForeignKey("usuarios.id"),
+        ForeignKey("usuarios_referencia.id"),
         nullable=False,
     )
 
     usuario_modificacion_id: Mapped[int | None] = mapped_column(
-        ForeignKey("usuarios.id"),
+        ForeignKey("usuarios_referencia.id"),
         nullable=True,
     )
 

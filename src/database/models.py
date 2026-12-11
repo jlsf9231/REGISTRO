@@ -1,12 +1,7 @@
-
-"""
-Registro central de modelos de PyT-Minas.
-
-Este módulo importa todos los modelos para que SQLAlchemy
-y Alembic reconozcan sus tablas y relaciones.
-"""
+"""Registro central de modelos de PyT-Minas."""
 
 from modules.usuarios.models.usuario import Usuario
+from modules.usuarios.models.usuario_referencia import UsuarioReferencia
 from modules.auditoria.models.entrada import EntradaAuditoria
 
 from modules.volquetas.models.empresa import Empresa
@@ -24,9 +19,12 @@ from modules.volquetas.models.contrato import Contrato
 from modules.volquetas.models.certificado import Certificado
 from modules.volquetas.models.evento_incorporacion import EventoIncorporacion
 
+from modules.notas.models.nota import Nota
+
 
 __all__ = [
     "Usuario",
+    "UsuarioReferencia",
     "EntradaAuditoria",
     "Empresa",
     "VolquetaIncorporacion",
@@ -39,4 +37,5 @@ __all__ = [
     "Contrato",
     "Certificado",
     "EventoIncorporacion",
+    "Nota",
 ]

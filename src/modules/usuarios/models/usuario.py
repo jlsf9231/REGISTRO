@@ -1,18 +1,18 @@
+
 from datetime import datetime, timezone
 
 from sqlalchemy import Boolean, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from database.base import Base
+from database.base import SecurityBase
 
 
-class Usuario(Base):
+class Usuario(SecurityBase):
     """
-    Usuario del sistema REGISTRO.
+    Usuario del sistema PyT-Minas.
 
-    Cada operación queda asociada al usuario que la realizó.
-    Las contraseñas se almacenan mediante hashes,
-    nunca como texto plano.
+    Este modelo pertenece exclusivamente a usuarios.db.
+    Las contraseñas se almacenan mediante hashes.
     """
 
     __tablename__ = "usuarios"

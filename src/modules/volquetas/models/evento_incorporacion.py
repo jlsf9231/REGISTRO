@@ -1,4 +1,4 @@
-"""
+﻿"""
 Historial de eventos de las incorporaciones de volquetas.
 """
 
@@ -61,7 +61,7 @@ class EventoIncorporacion(Base):
     )
 
     usuario_id: Mapped[int] = mapped_column(
-        ForeignKey("usuarios.id"),
+        ForeignKey("usuarios_referencia.id"),
         nullable=False,
     )
 

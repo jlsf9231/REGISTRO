@@ -1,5 +1,5 @@
-"""
-Modelo de versiones históricas de las incorporaciones de volquetas.
+﻿"""
+Modelo de versiones histÃ³ricas de las incorporaciones de volquetas.
 """
 
 from __future__ import annotations
@@ -21,15 +21,15 @@ from database.base import Base
 
 if TYPE_CHECKING:
     from modules.volquetas.models.incorporacion import VolquetaIncorporacion
-    from modules.usuarios.models.usuario import Usuario
+    from modules.usuarios.models.usuario_referencia import UsuarioReferencia
 
 
 class VolquetaVersion(Base):
     """
-    Conserva los datos históricos versionables de una incorporación.
+    Conserva los datos historicos versionables de una incorporaciÃ³n.
 
-    Los cambios de empresa, placa, número interno o capacidad
-    generan una incorporación nueva, no una versión.
+    Los cambios de empresa, placa, nÃºmero interno o capacidad
+    generan una incorporaciÃ³n nueva, no una versiÃ³n.
     """
 
     __tablename__ = "volqueta_versiones"
@@ -68,7 +68,7 @@ class VolquetaVersion(Base):
         nullable=True,
     )
 
-    # Autorización ANT.
+    # AutorizaciÃ³n ANT.
     autorizacion_ant: Mapped[bool | None] = mapped_column(
         Boolean,
         nullable=True,
@@ -99,14 +99,14 @@ class VolquetaVersion(Base):
         nullable=True,
     )
 
-    # Inicio de vigencia de esta versión.
+    # Inicio de vigencia de esta versiÃ³n.
     vigencia_desde: Mapped[date] = mapped_column(
         Date,
         nullable=False,
         index=True,
     )
 
-    # Momento real de creación.
+    # Momento real de creaciÃ³n.
     fecha_creacion: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -114,7 +114,7 @@ class VolquetaVersion(Base):
     )
 
     usuario_creacion_id: Mapped[int] = mapped_column(
-        ForeignKey("usuarios.id"),
+        ForeignKey("usuarios_referencia.id"),
         nullable=False,
     )
 
@@ -123,7 +123,7 @@ class VolquetaVersion(Base):
         back_populates="versiones",
     )
 
-    usuario_creacion: Mapped["Usuario"] = relationship()
+    usuario_creacion: Mapped["UsuarioReferencia"] = relationship()
 
     def __repr__(self) -> str:
         return (

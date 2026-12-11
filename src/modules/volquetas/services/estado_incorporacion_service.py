@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
-from modules.usuarios.models.usuario import Usuario
+from modules.usuarios.models.usuario_referencia import UsuarioReferencia
 from modules.auditoria.models.entrada import EntradaAuditoria
 
 from modules.volquetas.models.incorporacion import VolquetaIncorporacion
@@ -41,7 +41,7 @@ class EstadoIncorporacionService:
             if incorporacion is None:
                 raise ValueError("La incorporación no existe.")
 
-            usuario = session.get(Usuario, usuario_id)
+            usuario = session.get(UsuarioReferencia, usuario_id)
 
             if usuario is None or not usuario.activo:
                 raise ValueError("El usuario no existe o está inactivo.")
@@ -93,7 +93,9 @@ class EstadoIncorporacionService:
         motivo = motivo.strip()
 
         if not motivo:
-            raise ValueError("El motivo de reincorporación es obligatorio.")
+            raise ValueError(
+                "El motivo de reincorporación es obligatorio."
+            )
 
         with (
             session.begin_nested()
@@ -108,7 +110,7 @@ class EstadoIncorporacionService:
             if incorporacion is None:
                 raise ValueError("La incorporación no existe.")
 
-            usuario = session.get(Usuario, usuario_id)
+            usuario = session.get(UsuarioReferencia, usuario_id)
 
             if usuario is None or not usuario.activo:
                 raise ValueError("El usuario no existe o está inactivo.")

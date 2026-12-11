@@ -1,5 +1,5 @@
-"""
-Modelo de incorporación de volquetas de PyT-Minas.
+﻿"""
+Modelo de incorporaciÃ³n de volquetas de PyT-Minas.
 """
 
 from __future__ import annotations
@@ -97,7 +97,7 @@ class VolquetaIncorporacion(Base):
     )
 
     usuario_anulacion_id: Mapped[int | None] = mapped_column(
-        ForeignKey("usuarios.id"),
+        ForeignKey("usuarios_referencia.id"),
         nullable=True,
     )
 
