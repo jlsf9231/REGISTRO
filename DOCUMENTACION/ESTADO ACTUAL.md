@@ -1,166 +1,99 @@
-# ESTADO ACTUAL DEL PROYECTO REGISTRO
+# ESTADO ACTUAL DE PyT-Minas
 
-**Última actualización:** 10 de diciembre de 2026.
+**Última actualización:** 11 de diciembre de 2026  
+**Estado general:** Desarrollo inicial en curso.
 
-**Estado general:** Documentación funcional y técnica inicializada. Entorno de desarrollo preparado. Pendiente comenzar la implementación del módulo VOLQUETAS.
+## 1. Objetivo
 
-## 1. Objetivo del proyecto
+PyT-Minas es una aplicación de escritorio para Windows destinada a gestionar volquetas, maquinaria y operaciones. Busca sustituir progresivamente los registros Excel, conservando información histórica, seguridad y trazabilidad.
 
-REGISTRO es una aplicación de escritorio para Windows destinada a gestionar y controlar información de volquetas, maquinaria, viajes, materiales, tarifas, costos, análisis y reportes.
+## 2. Tecnologías
 
-El objetivo es sustituir progresivamente los archivos Excel utilizados actualmente, conservando la información histórica y estableciendo controles de seguridad, trazabilidad y validación.
+- Python 3.12.
+- PySide6.
+- SQLite.
+- SQLAlchemy.
+- Alembic.
+- pytest.
+- openpyxl y pyxlsb.
 
-## 2. Repositorio y entorno de desarrollo
+## 3. Componentes implementados
 
-**Repositorio GitHub:**
+### Base de datos
+- Base declarativa SQLAlchemy.
+- Conexión y apertura de bases SQLite existentes.
+- Creación controlada de bases mediante migraciones.
+- Migración inicial y migración de requisitos, contratos y campos dinámicos.
+- Modelos registrados y relaciones verificadas.
 
-https://github.com/jlsf9231/REGISTRO
+### Usuarios y seguridad
+- Hash de contraseñas PBKDF2-SHA256.
+- Servicio de autenticación.
+- Creación controlada del administrador inicial.
+- Validación de usuarios activos.
+- Pruebas automatizadas de autenticación.
 
-**Rama principal:** `main`.
+### VOLQUETAS
+- Modelo de empresas e incorporaciones.
+- Modelo de versiones históricas.
+- Identidad: EMPRESA + PLACA + NÚMERO INTERNO + CAPACIDAD.
+- Servicio de registro de incorporaciones.
+- Prevención de duplicados.
+- Consultas de incorporaciones.
+- Anulación y reincorporación con eventos y auditoría.
+- Modelos para requisitos, campos dinámicos, contratos y certificados.
+- Pruebas automatizadas de servicios.
 
-**Último commit de la estructura inicial:** `973c768`.
+### Interfaz
+- Ventana de inicio de sesión.
+- Recordar únicamente el nombre de usuario.
+- Mostrar u ocultar contraseña.
+- Ventana principal con navegación lateral, pestañas y barra de estado.
+- Interfaz inicial todavía pendiente de integración completa con los servicios.
 
-**Entorno de desarrollo:**
+## 4. Pruebas verificadas
 
-- Sistema operativo: Windows.
-- Python: 3.12.13.
-- Interfaz gráfica: PySide6 6.12.1.
-- Base de datos inicial: SQLite.
-- ORM: SQLAlchemy 2.1.10.
-- Migraciones: Alembic 1.20.1.
-- Pruebas: pytest 9.2.0.
-- Lectura Excel: openpyxl y pyxlsb.
-- Control de versiones: Git y GitHub.
+Se han ejecutado correctamente:
 
-El entorno virtual `.venv` está creado y las dependencias se instalaron correctamente mediante `pip install -e ".[dev]"`.
+- 5 pruebas de autenticación.
+- 3 pruebas de servicios de incorporaciones.
+- Compilación de los módulos Python.
 
-La ejecución inicial de pytest no encontró pruebas porque todavía no se han creado.
+Las pruebas verifican los servicios y la autenticación, pero no representan todavía una validación funcional completa de la aplicación.
 
-## 3. Estructura del proyecto
+## 5. Decisiones de base de datos
 
-La estructura inicial se encuentra creada:
+- Se utilizará inicialmente una base SQLite central.
+- Nombre previsto: `PyT-Minas.db`.
+- La base estará dentro de una carpeta predeterminada configurable.
+- El inicio normal nunca debe crear una base vacía.
+- El usuario debe iniciar sesión antes de acceder a la aplicación.
+- La búsqueda de la base se realizará después de pulsar Ingresar.
+- Si la carpeta predeterminada no está disponible, se permitirá localizar la nueva ubicación y guardarla.
+- La preparación inicial de la base de datos será un procedimiento separado.
 
-- `DOCUMENTACION/`: documentación funcional y técnica.
-- `resources/`: recursos de la aplicación.
-- `scripts/`: scripts auxiliares.
-- `src/app/`: aplicación.
-- `src/core/`: componentes centrales.
-- `src/database/`: persistencia y base de datos.
-- `src/modules/volquetas/`: módulo VOLQUETAS.
-- `tests/`: pruebas unitarias y de integración.
+**Pendiente:** el código actual todavía guarda la ruta del archivo individual; debe adaptarse para guardar la carpeta predeterminada y resolver el nombre fijo de la base.
 
-Dentro de VOLQUETAS se encuentran las carpetas `models`, `repositories`, `services` y `ui`.
+## 6. Reglas fundamentales de VOLQUETAS
 
-La estructura está preparada, pero esto no significa que las funcionalidades estén implementadas.
-
-## 4. Documentación del proyecto
-
-Los siguientes documentos contienen las definiciones actuales:
-
-- `DOCUMENTACION/01_REGLAS_NEGOCIO.md`: reglas funcionales confirmadas y pendientes.
-- `DOCUMENTACION/02_ARQUITECTURA.md`: arquitectura técnica.
-- `DOCUMENTACION/03_PLAN_DESARROLLO.md`: fases y criterios de finalización.
-- `DOCUMENTACION/04_DICCIONARIO_DATOS.md`: entidades y campos funcionales.
-- `DOCUMENTACION/05_HISTORIAL_DECISIONES.md`: decisiones confirmadas y decisiones reemplazadas.
-- `DOCUMENTACION/ESTADO ACTUAL.md`: situación y punto de continuidad.
-
-El `README.md` es el punto de entrada para cualquier persona o inteligencia artificial que continúe el proyecto.
-
-## 5. Reglas fundamentales de VOLQUETAS
-
-La identidad de una incorporación está determinada por la combinación de cuatro campos:
+La identidad de una incorporación está formada por:
 
 **EMPRESA + PLACA + NÚMERO INTERNO + CAPACIDAD.**
 
-Si cambia cualquiera de esos cuatro campos, se crea una incorporación independiente, no una versión de la incorporación anterior.
+Si cambia cualquiera de estos cuatro campos, se trata de una incorporación independiente.
 
-Las versiones históricas se utilizan para los cambios definidos como versionables, entre ellos propietario, empresa transportista y autorizaciones ANT.
+Las modificaciones de datos versionables deben conservar el historial. Las anulaciones no eliminan físicamente los registros.
 
-Los datos complementarios tienen su propio tratamiento y auditoría, sin generar una versión completa.
+La entidad Empresa para identificar una incorporación almacena el nombre de la empresa, no el RUC.
 
-Los contratos y certificados de pesos y medidas mantienen historiales independientes.
+## 7. Pendientes inmediatos
 
-La documentación de respaldo es opcional cuando se crea una versión.
-
-La anulación no elimina físicamente el registro. El procedimiento de reincorporación de registros anulados sigue pendiente de definición.
-
-Los detalles completos están en `01_REGLAS_NEGOCIO.md`.
-
-## 6. Archivo Excel fuente
-
-Archivo original:
-
-`1. REGISTROS v2.xlsb`
-
-El libro contiene 12 hojas identificadas preliminarmente.
-
-Entre ellas se encuentran:
-
-- `VOLQUETAS`.
-- `REGISTRO VOLQUETAS`.
-- `MAQUINARIA`.
-- `REGISTRO MAQUINARIA`.
-- `CONSOLIDAR MAQUINARIA`.
-- Otras hojas de viajes, materiales, frentes y precios.
-
-El análisis del libro todavía debe completarse. La hoja VOLQUETAS debe analizarse como catálogo de incorporaciones; REGISTRO VOLQUETAS corresponde a información de viajes, que pertenece a una etapa posterior.
-
-El archivo original debe permanecer intacto.
-
-No se deben subir datos personales o comerciales reales al repositorio público.
-
-## 7. Estado real de desarrollo
-
-| Elemento | Estado |
-|---|---|
-| Repositorio GitHub | Preparado |
-| Estructura inicial | Creada |
-| Python y entorno virtual | Preparados |
-| Dependencias | Instaladas |
-| Documentación funcional | Actualizada localmente |
-| Arquitectura técnica | Documentada |
-| Plan de desarrollo | Documentado |
-| Diccionario de datos | Documentado |
-| Historial de decisiones | Documentado |
-| Análisis completo del Excel | Pendiente |
-| Modelo relacional definitivo | Pendiente |
-| Base de datos | No implementada |
-| Inicio de sesión | No implementado |
-| Módulo VOLQUETAS | No implementado |
-| Pruebas funcionales | Pendientes |
-
-La documentación no debe confundirse con funcionalidades programadas.
-
-## 8. Orden de desarrollo acordado
-
-1. Completar el análisis del Excel y cerrar los pendientes funcionales de VOLQUETAS.
-2. Diseñar y aprobar el modelo de datos.
-3. Implementar VOLQUETAS.
-4. Probar y validar VOLQUETAS.
-5. Desarrollar MAQUINARIA.
-6. Continuar con los módulos posteriores según el plan aprobado.
-
-No adelantar módulos futuros ni implementar el esquema definitivo sin completar las etapas previas.
-
-## 9. Instrucciones para cualquier IA que continúe el proyecto
-
-Antes de modificar el proyecto:
-
-1. Leer el README completo.
-2. Leer los documentos de `DOCUMENTACION/`.
-3. Comprobar el estado real del repositorio y sus archivos.
-4. Respetar las decisiones confirmadas.
-5. No recuperar reglas que hayan sido reemplazadas.
-6. Diferenciar hechos, observaciones, hipótesis y pendientes.
-7. No inventar reglas de negocio.
-8. Explicar los pasos de forma progresiva y detallada.
-9. No repetir tareas que ya estén completadas.
-10. Mantener actualizada la documentación.
-
-## 10. Próximo paso exacto
-
-Continuar con el análisis técnico del archivo Excel original `1. REGISTROS v2.xlsb`, concentrándose exclusivamente en la información necesaria para diseñar correctamente el módulo VOLQUETAS.
-
-Después se deberá diseñar y aprobar el modelo relacional antes de comenzar su implementación.
-
-**No comenzar todavía con la programación de las pantallas ni con módulos posteriores.**
+1. Completar la configuración de la carpeta predeterminada de la base de datos.
+2. Verificar el flujo real de inicio de sesión y apertura de la ventana principal.
+3. Integrar la sesión de base de datos con la ventana principal.
+4. Unificar el diseño visual y utilizar el logotipo corporativo aprobado.
+5. Conectar progresivamente la interfaz con los servicios existentes.
+6. Implementar las pantallas funcionales del módulo VOLQUETAS.
+7. Implementar los blocs compartidos de tareas del Inicio.
+8. Completar la importación histórica desde Excel.
+9. Ampliar las pruebas

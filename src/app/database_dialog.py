@@ -7,124 +7,97 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox
 from database.connection import open_existing_database
 
 
-DATABASE_SETTINGS_KEY = "database/path"
+DATABASE_FILENAME = "PyT-Minas.db"
+DATABASE_FOLDER_KEY = "database/folder"
+LEGACY_DATABASE_PATH_KEY = "database/path"
 
-DATABASE_FILTER = (
-    "Bases de datos SQLite (*.db *.sqlite *.sqlite3)"
-)
+
+def _get_settings():
+    return QSettings("PyT-Minas", "PyT-Minas")
+
+
+def _get_saved_folder(settings):
+    folder = settings.value(DATABASE_FOLDER_KEY, "", type=str)
+
+    if folder:
+        return Path(folder)
+
+    # Compatibilidad con la configuración anterior.
+    old_path = settings.value(LEGACY_DATABASE_PATH_KEY, "", type=str)
+
+    if old_path:
+        return Path(old_path).parent
+
+    return None
 
 
 def open_default_database(parent=None):
-    """
-    Abre la base de datos predeterminada.
+    settings = _get_settings()
+    folder = _get_saved_folder(settings)
 
-    Si la ubicación guardada no existe o no puede abrirse,
-    permite seleccionar una base de datos existente.
+    while True:
+        if folder is not None:
+            database_path = folder / DATABASE_FILENAME
 
-    Nunca crea una base de datos nueva.
+            if database_path.is_file():
+                try:
+                    engine, SessionLocal = open_existing_database(
+                        str(database_path)
+                    )
 
-    Returns:
-        tuple: (engine, SessionLocal, database_path)
-        None: si el usuario cancela la selección.
-    """
+                    settings.setValue(DATABASE_FOLDER_KEY, str(folder))
+                    settings.remove(LEGACY_DATABASE_PATH_KEY)
+                    settings.sync()
 
-    settings = QSettings(
-        "PyT-Minas",
-        "PyT-Minas",
-    )
+                    return engine, SessionLocal, str(database_path)
 
-    saved_path = settings.value(
-        DATABASE_SETTINGS_KEY,
-        "",
-        type=str,
-    )
-
-    # Intentar abrir silenciosamente la ubicación predeterminada.
-    if saved_path:
-        path = Path(saved_path)
-
-        if path.is_file():
-            try:
-                engine, SessionLocal = open_existing_database(
-                    str(path)
-                )
-
-                return engine, SessionLocal, str(path.resolve())
-
-            except Exception as error:
+                except Exception as error:
+                    QMessageBox.warning(
+                        parent,
+                        "Base de datos no disponible",
+                        f"No se pudo abrir la base de datos:\n"
+                        f"{database_path}\n\n"
+                        f"Detalle: {error}\n\n"
+                        "Selecciona otra carpeta que contenga "
+                        f"{DATABASE_FILENAME}."
+                    )
+            else:
                 QMessageBox.warning(
                     parent,
-                    "Base de datos no disponible",
-                    "No se pudo abrir la base de datos "
-                    "predeterminada.\n\n"
-                    f"Ubicación:\n{saved_path}\n\n"
-                    f"Detalle:\n{error}\n\n"
-                    "Selecciona la ubicación de una base "
-                    "de datos existente.",
+                    "Base de datos no encontrada",
+                    f"No se encontró {DATABASE_FILENAME} en:\n"
+                    f"{folder}\n\n"
+                    "Selecciona la carpeta donde se encuentra "
+                    "la base de datos existente."
                 )
-        else:
-            QMessageBox.warning(
-                parent,
-                "No se encontró la base de datos",
-                "La base de datos predeterminada no está "
-                "disponible.\n\n"
-                f"Última ubicación:\n{saved_path}\n\n"
-                "Selecciona la nueva ubicación de la "
-                "base de datos existente.",
-            )
 
-    else:
-        QMessageBox.information(
+        selected_folder = QFileDialog.getExistingDirectory(
             parent,
-            "Ubicación de la base de datos",
-            "Todavía no se ha configurado una base de datos "
-            "predeterminada.\n\n"
-            "Selecciona la base de datos existente de "
-            "PyT-Minas.",
+            "Seleccionar carpeta de la base de datos",
+            str(folder) if folder and folder.exists() else "",
         )
 
-    # Solicitar una ubicación alternativa.
-    while True:
-        initial_directory = (
-            str(Path(saved_path).parent)
-            if saved_path
-            else ""
-        )
-
-        selected_path, _ = QFileDialog.getOpenFileName(
-            parent,
-            "Localizar base de datos de PyT-Minas",
-            initial_directory,
-            DATABASE_FILTER,
-        )
-
-        if not selected_path:
+        if not selected_folder:
             return None
 
-        try:
-            engine, SessionLocal = open_existing_database(
-                selected_path
-            )
+        folder = Path(selected_folder)
 
-            database_path = str(
-                Path(selected_path).resolve()
-            )
-
-            # Guardar solamente después de abrir correctamente.
-            settings.setValue(
-                DATABASE_SETTINGS_KEY,
-                database_path,
-            )
-            settings.sync()
-
-            return engine, SessionLocal, database_path
-
-        except Exception as error:
-            QMessageBox.critical(
+        if not folder.is_dir():
+            QMessageBox.warning(
                 parent,
-                "Base de datos no válida",
-                "No fue posible abrir la base de datos "
-                "seleccionada.\n\n"
-                f"{error}\n\n"
-                "Selecciona otra base de datos existente.",
+                "Carpeta no válida",
+                "La ubicación seleccionada no es una carpeta válida."
             )
+            continue
+
+        database_path = folder / DATABASE_FILENAME
+
+        if not database_path.is_file():
+            QMessageBox.warning(
+                parent,
+                "Base de datos no encontrada",
+                f"La carpeta seleccionada no contiene:\n"
+                f"{DATABASE_FILENAME}\n\n"
+                "No se creará una base de datos automáticamente."
+            )
+            continue

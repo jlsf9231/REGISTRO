@@ -122,11 +122,15 @@ class MainWindow(QMainWindow):
         self,
         username: str,
         database_path: str,
+        session,
+        user_id: int,
     ):
         super().__init__()
 
         self.username = username
         self.database_path = str(Path(database_path).resolve())
+        self.session = session
+        self.user_id = user_id
 
         self.setWindowTitle("PyT-Minas")
         self.setMinimumSize(1100, 700)
